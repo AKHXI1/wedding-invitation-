@@ -6,7 +6,7 @@ import { collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTime
 const EVENTS = {
   m: { id: 'm', title: 'Madhuramveppu', date: '29th December 2026', time: '06:00 PM', venue: "Bride's Residence", desc: 'Join us for the traditional Madhuramveppu ceremony.', mapLinks: [{ label: 'View Location on Map', url: 'https://maps.app.goo.gl/29ekFMhbyP2zPGen6' }] },
   e: { id: 'e', title: 'Betrothal', date: '30th December 2026', time: '04:00 PM', venue: "St. Joseph's Forane Church, Olavakkode", desc: 'Reception to follow at Ebrason Convention Centre starting at 6:00 PM.', mapLinks: [{ label: 'Church Location', url: 'https://maps.app.goo.gl/d2w3V1AVH3dHo3TAA' }, { label: 'Reception Location', url: 'https://maps.app.goo.gl/ZyiMxWJzSzfBKfC68' }] },
-  w: { id: 'w', title: 'Wedding', date: '2nd January 2027', time: '11:00 AM', venue: 'Lourde Matha Forane Church, Vadakkencherry', desc: 'Reception to follow at Thevarcad Convention Centre starting at 1:00 PM.', mapLinks: [{ label: 'Church Location', url: 'https://maps.app.goo.gl/1GU2K4SwSfxgFhr17' }, { label: 'Reception Location', url: 'https://maps.app.goo.gl/JASTYNC4MSmvniFMA' }] }
+  w: { id: 'w', title: 'Wedding', date: '2nd January 2027', time: '11:00 AM', venue: 'Lourde Matha Forane Church, Vadakkencherry', blessedBy: 'Bishop Rt. Rev. John Kattrukudiyil, DD', desc: 'Reception to follow at Thevarcad Convention Centre starting at 1:00 PM.', mapLinks: [{ label: 'Church Location', url: 'https://maps.app.goo.gl/1GU2K4SwSfxgFhr17' }, { label: 'Reception Location', url: 'https://maps.app.goo.gl/JASTYNC4MSmvniFMA' }] }
 };
 
 function InvitationViewer() {
@@ -238,6 +238,15 @@ function InvitationViewer() {
                 <div className="event-date">{ev.date}</div>
                 <div className="event-time">{ev.time}</div>
               </div>
+              {ev.blessedBy && (
+                <div className="event-blessing-box">
+                  <svg className="blessing-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 3v18M7 8.5h10" />
+                  </svg>
+                  <div className="blessing-kicker">Solemnized &amp; Blessed By</div>
+                  <div className="blessing-name">{ev.blessedBy}</div>
+                </div>
+              )}
               <p className="event-venue">
                 <span className="venue-at">at</span> {ev.venue}
               </p>
