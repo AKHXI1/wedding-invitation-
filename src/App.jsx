@@ -14,6 +14,8 @@ function InvitationViewer() {
   const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
   const [isWardrobeOpen, setIsWardrobeOpen] = useState(false);
   const revealRefs = useRef([]);
+  const gestureStartRef = useRef(null);
+  const hasStartedRef = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isIntroDismissed, setIsIntroDismissed] = useState(false);
@@ -25,13 +27,68 @@ function InvitationViewer() {
   const showWardrobe = searchParams.get('w') !== '0' && searchParams.get('showWardrobe') !== 'false';
 
   const startAnimation = () => {
-    if (isPlaying || isOpened) return;
+    if (hasStartedRef.current || isPlaying || isOpened) return;
+    hasStartedRef.current = true;
     setIsPlaying(true);
 
     // Auto complete opening animation after 2.5 seconds
     setTimeout(() => {
       handleVideoEnd();
     }, 2500);
+  };
+
+  const SWIPE_MOVE_THRESHOLD = 24;
+  const SWIPE_END_THRESHOLD = 20;
+
+  const beginSwipe = (x, y, id = 'touch') => {
+    if (hasStartedRef.current || isPlaying || isOpened) return;
+    gestureStartRef.current = { x, y, id };
+  };
+
+  const checkSwipe = (x, y, id, threshold) => {
+    const start = gestureStartRef.current;
+    if (!start || start.id !== id) return;
+    if (Math.hypot(x - start.x, y - start.y) >= threshold) {
+      gestureStartRef.current = null;
+      startAnimation();
+    }
+  };
+
+  const handleIntroTouchStart = (e) => {
+    const touch = e.touches[0];
+    if (touch) beginSwipe(touch.clientX, touch.clientY, 'touch');
+  };
+
+  const handleIntroTouchMove = (e) => {
+    const touch = e.touches[0];
+    if (touch) checkSwipe(touch.clientX, touch.clientY, 'touch', SWIPE_MOVE_THRESHOLD);
+  };
+
+  const handleIntroTouchEnd = (e) => {
+    const touch = e.changedTouches[0];
+    if (touch) checkSwipe(touch.clientX, touch.clientY, 'touch', SWIPE_END_THRESHOLD);
+    gestureStartRef.current = null;
+  };
+
+  const handleIntroPointerDown = (e) => {
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    beginSwipe(e.clientX, e.clientY, e.pointerId);
+  };
+
+  const handleIntroPointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
+    checkSwipe(e.clientX, e.clientY, e.pointerId, SWIPE_MOVE_THRESHOLD);
+  };
+
+  const handleIntroPointerUp = (e) => {
+    if (e.pointerType === 'touch') return;
+    checkSwipe(e.clientX, e.clientY, e.pointerId, SWIPE_END_THRESHOLD);
+    gestureStartRef.current = null;
+  };
+
+  const cancelSwipe = () => {
+    gestureStartRef.current = null;
   };
 
   const handleVideoEnd = () => {
@@ -147,6 +204,14 @@ function InvitationViewer() {
         <div
           className={`luxury-intro ${isOpened ? 'open' : ''} ${isPlaying ? 'playing' : ''}`}
           onClick={startAnimation}
+          onTouchStart={handleIntroTouchStart}
+          onTouchMove={handleIntroTouchMove}
+          onTouchEnd={handleIntroTouchEnd}
+          onTouchCancel={cancelSwipe}
+          onPointerDown={handleIntroPointerDown}
+          onPointerMove={handleIntroPointerMove}
+          onPointerUp={handleIntroPointerUp}
+          onPointerCancel={cancelSwipe}
           role="button"
           tabIndex={0}
           aria-label="Open Wedding Invitation"
@@ -171,7 +236,7 @@ function InvitationViewer() {
                 <polyline points="6 11 12 5 18 11"></polyline>
               </svg>
             </div>
-            <div className="tap-hint">Tap anywhere to enter</div>
+            <div className="tap-hint">Tap or swipe to enter</div>
             <div className="luxury-text">A CELEBRATION OF LOVE</div>
           </div>
         </div>

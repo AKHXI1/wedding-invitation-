@@ -37,6 +37,7 @@ body {
 
 body.locked {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 main {
@@ -82,6 +83,10 @@ main {
   perspective: 1500px;
   background: transparent;
   overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .curtain {
